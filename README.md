@@ -1,6 +1,6 @@
 # db
 
-Postgres plumbing for [pgx v5](https://github.com/jackc/pgx) apps: pool setup, typed errors, a query logger, pagination and a test helper. Schema, queries and migrations stay in your app.
+Postgres plumbing for [pgx v5](https://github.com/jackc/pgx) apps: pool setup, typed errors, a query logger and a test helper. Pagination lives in [`page`](https://github.com/rum-go-framework/page). Schema, queries and migrations stay in your app.
 
 ```go
 pool, err := db.Open(ctx, os.Getenv("DATABASE_URL"),
@@ -24,10 +24,6 @@ if errors.As(err, &ce) { ... }
 ```
 
 `ErrForeignKey` (23503), `ErrCheck` (23514) and `ErrNotNull` (23502) work the same. The original `*pgconn.PgError` stays in the chain. Keep the result inside your repository layer: raw constraint names should not reach API clients.
-
-## Pagination
-
-`db.NewPage(offset, limit)` clamps client input (offset >= 0, limit in 1..100, default 50). `db.PageInfo{Page, Total}` offers `HasNext` and `HasPrev`.
 
 ## Tests
 
