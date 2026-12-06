@@ -26,7 +26,14 @@ func WithMaxConns(n int32) Option { return func(c *config) { c.maxConns = n } }
 func WithTracer(t pgx.QueryTracer) Option { return func(c *config) { c.tracer = t } }
 
 // WithLogger sets the logger used by Open itself. It defaults to slog.Default.
-func WithLogger(l *slog.Logger) Option { return func(c *config) { c.logger = l } }
+// A nil logger is ignored.
+func WithLogger(l *slog.Logger) Option {
+	return func(c *config) {
+		if l != nil {
+			c.logger = l
+		}
+	}
+}
 
 // Open parses dsn, builds a pool and pings it so misconfiguration fails at
 // startup rather than on the first query. The caller owns Close.

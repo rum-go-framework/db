@@ -45,3 +45,13 @@ func TestQueryLoggerStartStoresTime(t *testing.T) {
 		t.Fatal("start time not stored in context")
 	}
 }
+
+func TestNilLoggerDoesNotPanic(t *testing.T) {
+	NewQueryLogger(nil, 0).end(context.Background(), time.Now(), "SELECT 1", errors.New("boom"))
+
+	c := config{logger: slog.Default()}
+	WithLogger(nil)(&c)
+	if c.logger == nil {
+		t.Fatal("WithLogger(nil) cleared the logger")
+	}
+}

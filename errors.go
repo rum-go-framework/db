@@ -18,7 +18,8 @@ var (
 )
 
 // ConstraintError carries a constraint failure. Kind is one of the sentinels,
-// Err the original *pgconn.PgError; errors.Is and errors.As match both.
+// Err the error passed to Classify (possibly wrapping a *pgconn.PgError);
+// errors.Is and errors.As match both.
 type ConstraintError struct {
 	Kind       error
 	Constraint string

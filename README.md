@@ -73,10 +73,10 @@ func run() error {
 | Option | Behavior |
 | --- | --- |
 | `db.WithMaxConns(n int32)` | A positive value overrides the parsed limit. A non-positive value keeps `pool_max_conns` from the DSN if set, or the pgx default (the greater of 4 and `runtime.NumCPU()`). |
-| `db.WithLogger(l *slog.Logger)` | Sets the startup logger. Defaults to `slog.Default()`. Pass a non-nil logger when setting this option. |
+| `db.WithLogger(l *slog.Logger)` | Sets the startup logger. Defaults to `slog.Default()`. A nil logger is ignored, so `WithLogger(custom)` followed by `WithLogger(nil)` keeps `custom`. |
 | `db.WithTracer(t pgx.QueryTracer)` | Installs a query tracer, such as `*db.QueryLogger` or an OpenTelemetry tracer. Query tracing is off by default. |
 
-`db.NewQueryLogger(l *slog.Logger, slow time.Duration) *db.QueryLogger` takes a non-nil logger. It logs query errors at error level and queries that meet or exceed `slow` at warn level. A failure takes precedence over a slow-query warning. Errors matching `pgx.ErrNoRows` are exempt from error logging but can still trigger a slow-query warning. A non-positive threshold disables slow-query warnings.
+`db.NewQueryLogger(l *slog.Logger, slow time.Duration) *db.QueryLogger` takes a logger (nil means `slog.Default()`). It logs query errors at error level and queries that meet or exceed `slow` at warn level. A failure takes precedence over a slow-query warning. Errors matching `pgx.ErrNoRows` are exempt from error logging but can still trigger a slow-query warning. A non-positive threshold disables slow-query warnings.
 
 Share the pool across goroutines. The context passed to `Open` is for startup. Pass a context to each query or transaction. Close the pool at application shutdown. `Close` waits for checked-out connections to return, so release acquired connections, close or consume query rows, and finish transactions.
 

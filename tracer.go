@@ -19,8 +19,12 @@ type startKey struct{}
 
 // NewQueryLogger logs queries that fail (except pgx.ErrNoRows, which is a
 // normal outcome) at error level and queries taking at least slow at warn
-// level. A non-positive slow disables slow-query logging.
+// level. A non-positive slow disables slow-query logging. A nil logger means
+// slog.Default.
 func NewQueryLogger(l *slog.Logger, slow time.Duration) *QueryLogger {
+	if l == nil {
+		l = slog.Default()
+	}
 	return &QueryLogger{logger: l, slow: slow}
 }
 
